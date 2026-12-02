@@ -3,42 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BunBun — Mindful Focus, Notes & Reel Blocker</title>
-  
-  <!-- Typography -->
+  <title>BunBun — Mindful Focus, Reel Blocker &amp; Notes for Android</title>
+  <meta name="description" content="BunBun is an offline Android focus companion with Reel and Shorts blocking, daily limits, YouTube Study Mode, app PIN locks, Focus timers with automatic Do Not Disturb, local Shield Reports, and a floating overlay.">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="gooey-nav.css">
+  <link rel="stylesheet" href="dithered-footer.css">
+
   <style>
     :root {
       --bg: #070709;
-      --paper: rgba(18, 18, 23, 0.78);
-      --paper-border: rgba(255, 255, 255, 0.08);
-      --text-main: #E5E7EB;
-      --text-muted: #9CA3AF;
-      --text-heading: #FFFFFF;
-      --btn-solid: #FFFFFF;
-      --btn-solid-text: #070709;
-      --icon-tint: #C7D2FE;
+      --paper: rgba(13, 13, 18, 0.86);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --text: #F4F4F6;
+      --text-secondary: #C2C6D2;
+      --text-muted: #8B90A0;
+
+      --accent: #F97316;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --font-display: 'Bricolage Grotesque', 'DM Sans', -apple-system, sans-serif;
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+      /* Standardized Button Tokens across whole website */
+      --btn-h: 44px;
+      --btn-px: 20px;
+      --btn-r: 10px;
+      --btn-fs: 14px;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text-main);
-      line-height: 1.7;
-      min-height: 100vh;
-      overflow-x: hidden;
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
     }
 
-    /* Ambient Horizon GradientASCII Canvas */
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Ambient Horizon GradientASCII WebGL Canvas */
     .gradient-ascii-container {
       position: fixed;
       inset: 0;
@@ -47,7 +71,11 @@
       overflow: hidden;
       z-index: 0;
       pointer-events: none;
+      background:
+        radial-gradient(ellipse 90% 52% at 50% 62%, rgba(99, 102, 241, 0.28), rgba(249, 115, 22, 0.16) 46%, transparent 74%),
+        #070709;
     }
+
     .gradient-ascii-canvas {
       position: absolute;
       inset: 0;
@@ -56,1155 +84,1284 @@
       height: 100%;
     }
 
-    /* Main Container */
-    .site-wrapper {
+    .site-layer {
       position: relative;
       z-index: 1;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 30px 24px 80px 24px;
     }
 
-    /* Top Navigation (No pill shapes) */
-    nav {
-      display: flex;
-      justify-content: space-between;
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Header with React Bits GooeyNav ── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 14px 0;
+    }
+
+    .site-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 7, 9, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    [data-fade] {
+      visibility: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-fade] {
+        visibility: visible !important;
+      }
+    }
+
+    .header-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      padding: 16px 24px;
-      background: var(--paper);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--paper-border);
-      border-radius: 12px;
-      margin-bottom: 64px;
+      gap: 16px;
     }
 
     .brand {
-      text-decoration: none;
-      color: #FFFFFF;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      font-size: 19px;
-      letter-spacing: -0.5px;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .nav-link {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-      transition: color 0.2s ease;
-    }
-    .nav-link:hover {
-      color: #FFFFFF;
-    }
-
-    /* Solid Nav Button (No gradients, no pills) */
-    .btn-nav-play {
-      background: var(--btn-solid);
-      color: var(--btn-solid-text);
-      text-decoration: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: background-color 0.2s ease;
-    }
-    .btn-nav-play:hover {
-      background: #E5E7EB;
-    }
-
-    /* Hero Section */
-    .hero {
-      text-align: center;
-      padding: 40px 20px 50px 20px;
-    }
-
-    h1 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 52px;
-      font-weight: 800;
-      color: #FFFFFF;
-      line-height: 1.15;
-      letter-spacing: -1.5px;
-      margin-bottom: 20px;
-    }
-    @media (max-width: 640px) {
-      h1 { font-size: 38px; }
-    }
-
-    .hero p {
-      font-size: 18px;
-      color: var(--text-muted);
-      max-width: 600px;
-      margin: 0 auto 36px auto;
-      line-height: 1.6;
-    }
-
-    /* Solid CTA Buttons (No gradients, no pills) */
-    .cta-group {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .btn-playstore {
+      justify-self: start;
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      background: var(--btn-solid);
-      color: var(--btn-solid-text);
+      gap: 10px;
       text-decoration: none;
-      padding: 14px 28px;
-      border-radius: 10px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-      transition: background-color 0.2s ease, transform 0.15s ease;
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
     }
-    .btn-playstore:hover {
-      background: #E5E7EB;
-      transform: translateY(-1px);
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: block;
     }
-    .btn-playstore svg {
-      width: 20px;
-      height: 20px;
-      fill: currentColor;
+
+    .header-nav-wrap {
+      justify-self: center;
+    }
+
+    .header-cta-wrap {
+      justify-self: end;
+    }
+
+    /* ── Standardized Action Buttons (Consistent Size & Spacing) ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: var(--btn-h);
+      padding: 0 var(--btn-px);
+      border-radius: var(--btn-r);
+      font-family: var(--font-sans);
+      font-size: var(--btn-fs);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 150ms var(--ease);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #FFFFFF;
+      color: #070709;
+    }
+
+    .btn-primary:hover {
+      background: #E4E4E9;
     }
 
     .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--paper-border);
-      color: #FFFFFF;
-      text-decoration: none;
-      padding: 14px 24px;
-      border-radius: 10px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 15px;
-      font-weight: 600;
+      background: rgba(14, 14, 20, 0.78);
+      border-color: var(--border-strong);
+      color: var(--text);
       backdrop-filter: blur(12px);
-      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
+
     .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(28, 28, 38, 0.90);
+      border-color: rgba(255, 255, 255, 0.28);
     }
 
-    /* Feature Grid (Clean monochrome SVG icons, zero emojis) */
-    .features-section {
-      margin-top: 64px;
+    /* ── Hero Split (Clean copy over GradientASCII Horizon + Auto-Cycling Phone) ── */
+    .hero-section {
+      padding: 40px 0 80px;
     }
 
-    .section-title {
-      text-align: center;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 26px;
-      font-weight: 700;
-      color: #FFFFFF;
-      margin-bottom: 32px;
-      letter-spacing: -0.4px;
-    }
-
-    .grid {
+    .hero-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 20px;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 48px;
+      align-items: center;
     }
 
-    .card {
-      background: var(--paper);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--paper-border);
-      border-radius: 14px;
-      padding: 28px;
-      transition: border-color 0.2s ease;
-    }
-    .card:hover {
-      border-color: rgba(255, 255, 255, 0.16);
+    .hero-copy {
+      animation: fadeRise 380ms var(--ease) both;
     }
 
-    .card-icon-box {
-      width: 40px;
-      height: 40px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
+    @keyframes fadeRise {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 5vw, 64px);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      margin-bottom: 24px;
+      text-shadow: 0 2px 24px rgba(7, 7, 9, 0.55);
+    }
+
+    .hero-lead {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #D9DCE6;
+      max-width: 34rem;
+      margin-bottom: 32px;
+      text-shadow: 0 1px 16px rgba(7, 7, 9, 0.7);
+    }
+
+    .cta-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-      color: var(--icon-tint);
-    }
-    .card-icon-box svg {
-      width: 20px;
-      height: 20px;
-      stroke: currentColor;
-      stroke-width: 2;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .card h3 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 17px;
-      font-weight: 700;
+    /* Auto-Changing Real App Phone Stage */
+    .hero-device-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: fadeRise 420ms var(--ease) 60ms both;
+    }
+
+    .device-bezel {
+      width: 100%;
+      max-width: 312px;
+      background: #0D0E12;
+      border: 1px solid var(--border-strong);
+      border-radius: 32px;
+      padding: 10px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
+    }
+
+    .device-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 720 / 1244;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #13141D;
+    }
+
+    .hero-slide-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.015);
+      transition: opacity 420ms var(--ease), transform 420ms var(--ease);
+    }
+
+    .hero-slide-img.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .auto-caption-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .auto-screen-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #FFFFFF;
+      text-align: center;
+      min-height: 22px;
+    }
+
+    .auto-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auto-dot {
+      width: 20px;
+      height: 4px;
+      border-radius: 99px;
+      border: 0;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: width 220ms var(--ease), background-color 220ms var(--ease);
+    }
+
+    .auto-dot.active {
+      width: 36px;
+      background: var(--accent);
+    }
+
+    /* ── Calm Backing Surface for Reading Sections ── */
+    .content-band {
+      background: rgba(10, 10, 14, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+    }
+
+    .section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+    }
+
+    .section-lead {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 30rem;
+    }
+
+    /* ── Scroll-Triggered Sticky App Walkthrough ── */
+    .walkthrough-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 64px;
+      align-items: start;
+    }
+
+    .walkthrough-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .walk-step {
+      padding: 28px 24px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+      transition: background-color 220ms var(--ease), border-color 220ms var(--ease), opacity 220ms var(--ease);
+      opacity: 0.56;
+    }
+
+    .walk-step.active {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border-strong);
+    }
+
+    .walk-step h3 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
       color: #FFFFFF;
       margin-bottom: 8px;
+      letter-spacing: -0.015em;
     }
 
-    .card p {
-      font-size: 14.5px;
-      color: var(--text-muted);
+    .walk-step p {
+      font-size: 15px;
+      color: var(--text-secondary);
       line-height: 1.6;
     }
 
-    /* Solid Callout Banner (No gradients) */
-    .download-banner {
-      margin-top: 80px;
-      background: var(--paper);
-      border: 1px solid var(--paper-border);
-      border-radius: 16px;
-      padding: 48px 32px;
-      text-align: center;
-      backdrop-filter: blur(20px);
-    }
-    .download-banner h2 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 28px;
-      font-weight: 700;
-      color: #FFFFFF;
-      margin-bottom: 10px;
-      letter-spacing: -0.4px;
-    }
-    .download-banner p {
-      color: var(--text-muted);
-      max-width: 480px;
-      margin: 0 auto 28px auto;
-      font-size: 15px;
+    .walk-inline-shot {
+      display: none;
+      width: 100%;
+      margin: 24px auto 0;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0D0E12;
+      max-width: 260px;
     }
 
-    /* Footer */
-    footer {
-      margin-top: 80px;
-      padding-top: 28px;
-      border-top: 1px solid var(--paper-border);
+    .walk-inline-shot img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .walkthrough-sticky {
+      position: sticky;
+      top: 104px;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      flex-wrap: wrap;
       gap: 16px;
-      font-size: 13.5px;
+    }
+
+    .walk-stage-frame {
+      width: 100%;
+      max-width: 316px;
+      background: #0D0E12;
+      border: 1px solid var(--border-strong);
+      border-radius: 32px;
+      padding: 10px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.52);
+    }
+
+    .walk-stage-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 720 / 1244;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #13141D;
+    }
+
+    .walk-stage-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 320ms var(--ease), transform 320ms var(--ease);
+    }
+
+    .walk-stage-img.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .walk-stage-meta {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-align: center;
+      max-width: 300px;
+    }
+
+    /* ── Clean Uncluttered All-Features Architecture ── */
+    .feature-categories {
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .feature-band {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .band-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .band-title-row h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+    }
+
+    .band-sub {
+      font-size: 14px;
       color: var(--text-muted);
     }
-    footer a {
-      color: var(--text-muted);
-      text-decoration: none;
-      transition: color 0.2s ease;
+
+    .band-items {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px 28px;
     }
-    footer a:hover {
+
+    .feat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feat-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       color: #FFFFFF;
     }
-    .footer-links {
+
+    .feat-head svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .feat-head h4 {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .feat-item p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      padding-left: 28px;
+    }
+
+    /* ── Permissions & Privacy Section ── */
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .mascot-block {
       display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mascot-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mascot-img {
+      width: 72px;
+      height: 108px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .perm-list {
+      border-top: 1px solid var(--border);
+    }
+
+    .perm-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: baseline;
+    }
+
+    .perm-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .perm-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* ── Final Download Section ── */
+    .closer-section {
+      padding: 72px 0 80px;
+    }
+
+    .closer-panel {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .closer-left {
+      display: flex;
+      align-items: center;
       gap: 20px;
+    }
+
+    .closer-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    /* ── Mobile Layout (Clean & Spacious at <= 920px / 840px / 640px) ── */
+    @media (max-width: 920px) {
+      .hero-grid,
+      .privacy-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .band-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .walkthrough-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .walkthrough-sticky {
+        display: none;
+      }
+      .walk-inline-shot {
+        display: block;
+      }
+      .walk-step {
+        opacity: 1;
+        background: rgba(255, 255, 255, 0.04);
+        border-color: var(--border);
+      }
+    }
+
+    @media (max-width: 840px) {
+      .site-header {
+        position: relative;
+        top: auto;
+      }
+      .header-row {
+        grid-template-columns: auto auto;
+        justify-content: space-between;
+      }
+      .header-nav-wrap {
+        position: fixed;
+        bottom: 16px;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 70;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+      }
+      .header-nav-wrap .gooey-nav {
+        --gn-frame: rgba(18, 18, 24, 0.88);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 20px;
+      }
+      .site-header {
+        padding: 12px 0;
+      }
+      .header-cta-wrap .btn {
+        padding: 0 16px;
+        font-size: 13.5px;
+      }
+      .hero-section {
+        padding: 24px 0 56px;
+      }
+      h1 {
+        font-size: 38px;
+      }
+      .hero-lead {
+        font-size: 16px;
+      }
+      .cta-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .cta-row .btn {
+        width: 100%;
+      }
+      .device-bezel {
+        max-width: 276px;
+      }
+      .section {
+        padding: 56px 0;
+      }
+      .band-items,
+      .perm-row {
+        grid-template-columns: 1fr;
+      }
+      .band-items {
+        gap: 24px;
+      }
+      .band-title-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .perm-row {
+        gap: 6px;
+      }
+      .closer-section {
+        padding: 48px 0 64px;
+      }
+      .closer-panel {
+        padding: 28px 20px;
+      }
+      .closer-panel .btn {
+        width: 100%;
+      }
+      .closer-left {
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      html {
+        scroll-behavior: auto;
+      }
     }
   </style>
 </head>
-<body>
+<body id="top">
 
-  <!-- GradientASCII WebGL Background (Horizon Only) -->
   <div id="gradient-ascii-container" class="gradient-ascii-container">
     <canvas id="gradient-ascii-canvas" class="gradient-ascii-canvas" aria-hidden="true"></canvas>
   </div>
 
-  <div class="site-wrapper">
-    
-    <!-- Top Navigation -->
-    <nav>
-      <a href="index.html" class="brand">
-        BunBun
-      </a>
-      <div class="nav-links">
-        <a href="#features" class="nav-link">Features</a>
-        <a href="privacy-policy.html" class="nav-link">Privacy Policy</a>
-        <!-- NAV PLAY STORE BUTTON (No gradient, no pill) -->
-        <!-- PASTE YOUR GOOGLE PLAY STORE LINK IN THE HREF BELOW -->
-        <a href="https://play.google.com/store/apps/details?id=com.bunbun.app" class="btn-nav-play" target="_blank" rel="noopener">Google Play</a>
-      </div>
-    </nav>
+  <div class="site-layer">
+    <!-- Sticky Header with React Bits GooeyNav -->
+    <header class="site-header">
+      <div class="container">
+        <div class="header-row">
+          <a href="#top" class="brand">
+            <img src="assets/app-icon.webp" alt="BunBun" class="brand-icon" width="30" height="30">
+            <span>BunBun</span>
+          </a>
 
-    <!-- Hero Section (Zero status pills) -->
-    <section class="hero">
-      <h1>Master your focus.<br>End doomscrolling.</h1>
-      <p>
-        BunBun is an on-device companion combining intelligent reel blocking, strict app shielding, a live reel counter, focus timers, and quick burrow notes.
-      </p>
-      
-      <div class="cta-group">
-        <!-- ============================================================== -->
-        <!-- MAIN GOOGLE PLAY STORE BUTTON: PASTE YOUR PLAY STORE LINK HERE -->
-        <!-- ============================================================== -->
-        <a href="https://play.google.com/store/apps/details?id=com.bunbun.app" class="btn-playstore" id="main-playstore-btn" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24">
-            <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-.912c-.22-.68-.22-1.46-.22-2.31V5.036c0-.85 0-1.63.22-2.31.14-.43.36-.75.61-.912zm1.414-.644l10.184 5.88-2.793 2.793-7.391-8.673zm0 21.66l7.391-8.673 2.793 2.793-10.184 5.88zm11.598-7.247l2.88-1.663c1.03-.596 1.03-1.564 0-2.16l-2.88-1.663-2.02 2.02 2.02 2.02z"/>
-          </svg>
-          Get it on Google Play
-        </a>
-        
-        <a href="privacy-policy.html" class="btn-secondary">
-          Privacy Policy
-        </a>
-      </div>
-    </section>
-
-    <!-- Features Section (Clean SVG line icons, zero emojis) -->
-    <section class="features-section" id="features">
-      <h2 class="section-title">Core Capabilities</h2>
-      
-      <div class="grid">
-        <!-- Feature 1: Reel Blocker -->
-        <div class="card">
-          <div class="card-icon-box">
-            <svg viewBox="0 0 24 24">
-              <rect x="2" y="2" width="20" height="20" rx="4"/>
-              <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
-              <line x1="2" y1="2" x2="22" y2="22"/>
-            </svg>
+          <div class="header-nav-wrap">
+            <nav id="main-gooey-nav" class="gooey-nav gooey-nav--md gooey-nav--framed" aria-label="Main navigation">
+              <span class="gooey-nav__rim"></span>
+              <div class="gooey-nav__stage">
+                <canvas class="gooey-nav__canvas" aria-hidden="true"></canvas>
+                <span class="gooey-nav__fallback" aria-hidden="true"></span>
+                <ul class="gooey-nav__list">
+                  <li class="gooey-nav__item"><a href="#top" class="gooey-nav__link">Home</a></li>
+                  <li class="gooey-nav__item"><a href="#walkthrough" class="gooey-nav__link">Walkthrough</a></li>
+                  <li class="gooey-nav__item"><a href="#features" class="gooey-nav__link">Features</a></li>
+                  <li class="gooey-nav__item"><a href="privacy-policy.html" class="gooey-nav__link">Privacy</a></li>
+                </ul>
+                <ul class="gooey-nav__list gooey-nav__list--active" aria-hidden="true">
+                  <li class="gooey-nav__item"><span class="gooey-nav__link">Home</span></li>
+                  <li class="gooey-nav__item"><span class="gooey-nav__link">Walkthrough</span></li>
+                  <li class="gooey-nav__item"><span class="gooey-nav__link">Features</span></li>
+                  <li class="gooey-nav__item"><span class="gooey-nav__link">Privacy</span></li>
+                </ul>
+              </div>
+            </nav>
           </div>
-          <h3>Reel &amp; Shorts Blocker</h3>
-          <p>Instantly deflects Instagram Reels and YouTube Shorts feeds. Stops mindless scrolling habits before they start.</p>
-        </div>
 
-        <!-- Feature 2: Reel Counter -->
-        <div class="card">
-          <div class="card-icon-box">
-            <svg viewBox="0 0 24 24">
-              <line x1="4" y1="9" x2="20" y2="9"/>
-              <line x1="4" y1="15" x2="20" y2="15"/>
-              <line x1="10" y1="3" x2="8" y2="21"/>
-              <line x1="16" y1="3" x2="14" y2="21"/>
-            </svg>
+          <div class="header-cta-wrap">
+            <a href="https://play.google.com/store/apps/details?id=com.bunbun.app" class="btn btn-primary" target="_blank" rel="noopener">Get on Google Play</a>
           </div>
-          <h3>Live Reel Counter</h3>
-          <p>Real-time awareness counter brings conscious visibility to repetitive swipe habits across social platforms.</p>
-        </div>
-
-        <!-- Feature 3: Focus Timer -->
-        <div class="card">
-          <div class="card-icon-box">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="13" r="8"/>
-              <line x1="12" y1="9" x2="12" y2="13"/>
-              <line x1="12" y1="13" x2="15" y2="15"/>
-              <line x1="10" y1="2" x2="14" y2="2"/>
-            </svg>
-          </div>
-          <h3>Focus Timer &amp; Daily Goals</h3>
-          <p>Pomodoro intervals, custom slider durations, and ambient fullscreen mode engineered for deep work flow states.</p>
-        </div>
-
-        <!-- Feature 4: App Shield -->
-        <div class="card">
-          <div class="card-icon-box">
-            <svg viewBox="0 0 24 24">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
-          </div>
-          <h3>Hard Shield App Blocker</h3>
-          <p>Lock down distracting apps during study and work sessions. Zero bypass temptations, fully on-device.</p>
-        </div>
-
-        <!-- Feature 5: Burrow Notes -->
-        <div class="card">
-          <div class="card-icon-box">
-            <svg viewBox="0 0 24 24">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
-            </svg>
-          </div>
-          <h3>Burrow Notes &amp; Voice Memos</h3>
-          <p>Capture thoughts instantly with fast markdown, checklists, and one-tap voice memos without switching tasks.</p>
-        </div>
-
-        <!-- Feature 6: Floating Overlay -->
-        <div class="card">
-          <div class="card-icon-box">
-            <svg viewBox="0 0 24 24">
-              <rect x="3" y="3" width="14" height="14" rx="2"/>
-              <path d="M7 21h12a2 2 0 0 0 2-2V7"/>
-            </svg>
-          </div>
-          <h3>Floating Assistant Overlay</h3>
-          <p>Multi-tool overlay with floating scratchpad, calculator, and mini timer accessible over any active screen.</p>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- Bottom Download Banner (Solid, zero gradient) -->
-    <section class="download-banner" id="download">
-      <h2>Install BunBun on Android</h2>
-      <p>100% free with zero in-app purchases, zero ads, and complete on-device privacy.</p>
-      
-      <!-- ============================================================== -->
-      <!-- BOTTOM GOOGLE PLAY STORE BUTTON: PASTE YOUR PLAY STORE LINK HERE -->
-      <!-- ============================================================== -->
-      <a href="https://play.google.com/store/apps/details?id=com.bunbun.app" class="btn-playstore" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24">
-          <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-.912c-.22-.68-.22-1.46-.22-2.31V5.036c0-.85 0-1.63.22-2.31.14-.43.36-.75.61-.912zm1.414-.644l10.184 5.88-2.793 2.793-7.391-8.673zm0 21.66l7.391-8.673 2.793 2.793-10.184 5.88zm11.598-7.247l2.88-1.663c1.03-.596 1.03-1.564 0-2.16l-2.88-1.663-2.02 2.02 2.02 2.02z"/>
-        </svg>
-        Get it on Google Play
-      </a>
-    </section>
+    <main>
+      <!-- Hero Split over WebGL Horizon + Smooth Auto-Cycling App Screens -->
+      <section class="hero-section">
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <h1>Keep your focus.<br>Leave the endless feed.</h1>
+              <p class="hero-lead">
+                BunBun blocks Reels and Shorts, enforces daily limits, locks distracting apps with a PIN, filters YouTube to study channels, mutes alerts during Focus, and saves private notes and voice memos on your phone.
+              </p>
+              <div class="cta-row">
+                <a href="https://play.google.com/store/apps/details?id=com.bunbun.app" class="btn btn-primary" target="_blank" rel="noopener">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-.912c-.22-.68-.22-1.46-.22-2.31V5.036c0-.85 0-1.63.22-2.31.14-.43.36-.75.61-.912zm1.414-.644l10.184 5.88-2.793 2.793-7.391-8.673zm0 21.66l7.391-8.673 2.793 2.793-10.184 5.88zm11.598-7.247l2.88-1.663c1.03-.596 1.03-1.564 0-2.16l-2.88-1.663-2.02 2.02 2.02 2.02z"/>
+                  </svg>
+                  Get it on Google Play
+                </a>
+                <a href="#walkthrough" class="btn btn-secondary">See how it works</a>
+              </div>
+            </div>
 
-    <!-- Footer -->
-    <footer>
-      <div>&copy; 2026 BunBun. All rights reserved.</div>
-      <div class="footer-links">
-        <a href="privacy-policy.html">Privacy Policy</a>
-        <a href="mailto:bunbun@anantvyom.tech">bunbun@anantvyom.tech</a>
+            <div class="hero-device-col" id="hero-carousel">
+              <div class="device-bezel">
+                <div class="device-screen">
+                  <img class="hero-slide-img active" src="assets/screens/guard-limit.webp" alt="Guard Shield daily reel limit reached" data-label="Guard Shield — Daily Reel Limit (5/5)" width="720" height="1244">
+                  <img class="hero-slide-img" src="assets/screens/reel-counter.webp" alt="Floating bunny badge counting Instagram Reels live" data-label="Live Reel Counter over Instagram" width="720" height="1244">
+                  <img class="hero-slide-img" src="assets/screens/app-restricted.webp" alt="Shield Active App Restricted screen blocking Instagram" data-label="Hard Shield App Lockout" width="720" height="1244">
+                  <img class="hero-slide-img" src="assets/screens/study-mode.webp" alt="Security PIN and YouTube Study Mode controls" data-label="YouTube Study Mode & Security PIN" width="720" height="1244">
+                  <img class="hero-slide-img" src="assets/screens/focus-horizon.webp" alt="Fullscreen gradient horizon Focus session timer" data-label="Deep Focus & Auto Do Not Disturb" width="720" height="1244">
+                  <img class="hero-slide-img" src="assets/screens/reports-reels.webp" alt="Shield Reports 7-day analytics chart" data-label="Local Shield Reports & CSV Export" width="720" height="1244">
+                  <img class="hero-slide-img" src="assets/screens/memos-home.webp" alt="Memos Today's Missions and Voice Memo card" data-label="Burrow Notes & Offline Voice Memos" width="720" height="1244">
+                </div>
+              </div>
+              <div class="auto-caption-row">
+                <div class="auto-screen-label" id="hero-slide-label">Guard Shield — Daily Reel Limit (5/5)</div>
+                <div class="auto-dots" role="tablist" aria-label="App screen preview slides">
+                  <button type="button" class="auto-dot active" aria-label="Guard Shield" data-idx="0"></button>
+                  <button type="button" class="auto-dot" aria-label="Live Reel Counter" data-idx="1"></button>
+                  <button type="button" class="auto-dot" aria-label="App Lockout" data-idx="2"></button>
+                  <button type="button" class="auto-dot" aria-label="Study Mode" data-idx="3"></button>
+                  <button type="button" class="auto-dot" aria-label="Focus Horizon" data-idx="4"></button>
+                  <button type="button" class="auto-dot" aria-label="Reports" data-idx="5"></button>
+                  <button type="button" class="auto-dot" aria-label="Memos" data-idx="6"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="content-band">
+        <!-- Scroll-Synced App Walkthrough -->
+        <section class="section" id="walkthrough">
+          <div class="container">
+            <div class="section-head" data-fade data-effect="mist" data-duration="1.15" data-stagger="0.1" data-threshold="0.1">
+              <h2>Inside the app, step by step</h2>
+              <p class="section-lead">Scroll through each layer to see the real Android screens update live alongside the guide.</p>
+            </div>
+
+            <div class="walkthrough-grid">
+              <div class="walkthrough-steps">
+                <article class="walk-step active" data-step="0" data-fade data-effect="mist" data-duration="0.85" data-threshold="0.1">
+                  <h3>Reel Counter &amp; Daily Limit</h3>
+                  <p>
+                    Watch your habit in real time with the floating bunny badge across Instagram Reels and YouTube Shorts. Set a daily cap (5, 10, 20, 30, or 50) or deflect feeds immediately while leaving DMs and search untouched.
+                  </p>
+                  <div class="walk-inline-shot">
+                    <img src="assets/screens/guard-limit.webp" alt="Guard Shield daily reel limit screen">
+                  </div>
+                </article>
+
+                <article class="walk-step" data-step="1" data-fade data-effect="mist" data-duration="0.85" data-threshold="0.1">
+                  <h3>Hard Shield App Blocker &amp; PIN</h3>
+                  <p>
+                    Restrict distracting apps completely during work blocks. Launching a shielded app triggers the Shield Active lock screen immediately, and Guard Shield changes stay locked behind a 4-digit Security PIN.
+                  </p>
+                  <div class="walk-inline-shot">
+                    <img src="assets/screens/app-restricted.webp" alt="App Restricted lock screen">
+                  </div>
+                </article>
+
+                <article class="walk-step" data-step="2" data-fade data-effect="mist" data-duration="0.85" data-threshold="0.1">
+                  <h3>YouTube Study Mode (Channel Guard)</h3>
+                  <p>
+                    Keep educational videos open while removing distractions. Enable Study Mode to allow playback only from your chosen educational and lecture channels.
+                  </p>
+                  <div class="walk-inline-shot">
+                    <img src="assets/screens/study-mode.webp" alt="Channel Guard Study Mode toggle">
+                  </div>
+                </article>
+
+                <article class="walk-step" data-step="3" data-fade data-effect="mist" data-duration="0.85" data-threshold="0.1">
+                  <h3>Deep Focus, Ambient Sounds &amp; Auto DND</h3>
+                  <p>
+                    Run 25/5, 50/10, or custom timers with fullscreen horizon clocks and offline procedural soundscapes (Rain, Ocean Waves, Cafe, Breeze). System Do Not Disturb turns on automatically until your session ends.
+                  </p>
+                  <div class="walk-inline-shot">
+                    <img src="assets/screens/focus-horizon.webp" alt="Fullscreen Focus gradient horizon clock">
+                  </div>
+                </article>
+
+                <article class="walk-step" data-step="4" data-fade data-effect="mist" data-duration="0.85" data-threshold="0.1">
+                  <h3>Shield Reports &amp; Screen Time</h3>
+                  <p>
+                    Track daily Reels watched, deflections, streak days on track, unlock counts, and per-app screen time over Today, 7D, and 30D — all stored locally with one-tap CSV export.
+                  </p>
+                  <div class="walk-inline-shot">
+                    <img src="assets/screens/reports-reels.webp" alt="Shield Reports analytics">
+                  </div>
+                </article>
+
+                <article class="walk-step" data-step="5" data-fade data-effect="mist" data-duration="0.85" data-threshold="0.1">
+                  <h3>Burrow Notes, Voice Memos &amp; Floating Overlay</h3>
+                  <p>
+                    Manage daily tasks, color-coded notes, exact-alarm reminders, and offline voice memos. An edge-docked bunny keeps a quick note pad, voice recorder, calculator, mini timer, and clipboard snippets one tap away over any app.
+                  </p>
+                  <div class="walk-inline-shot">
+                    <img src="assets/screens/memos-home.webp" alt="Memos Today's Missions and Voice Memo card">
+                  </div>
+                </article>
+              </div>
+
+              <div class="walkthrough-sticky">
+                <div class="walk-stage-frame">
+                  <div class="walk-stage-screen">
+                    <img class="walk-stage-img active" src="assets/screens/guard-limit.webp" alt="Guard Shield Limit Reached" width="720" height="1244">
+                    <img class="walk-stage-img" src="assets/screens/app-restricted.webp" alt="App Restricted Modal" width="720" height="1244">
+                    <img class="walk-stage-img" src="assets/screens/study-mode.webp" alt="YouTube Study Mode" width="720" height="1244">
+                    <img class="walk-stage-img" src="assets/screens/focus-horizon.webp" alt="Fullscreen Focus Horizon" width="720" height="1244">
+                    <img class="walk-stage-img" src="assets/screens/reports-reels.webp" alt="Shield Reports Chart" width="720" height="1244">
+                    <img class="walk-stage-img" src="assets/screens/memos-home.webp" alt="Burrow Notes & Voice Memos" width="720" height="1244">
+                  </div>
+                </div>
+                <div class="walk-stage-meta" id="walk-stage-meta">Guard Shield — Daily Reel Limit &amp; Live Deflection</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Redesigned Clean Spacious All-Features Section -->
+        <section class="section" id="features">
+          <div class="container">
+            <div class="section-head" data-fade data-effect="mist" data-duration="1.15" data-stagger="0.1" data-threshold="0.1">
+              <h2>Everything included in BunBun</h2>
+              <p class="section-lead">Complete focus protection, productivity tools, and companion customization without ads or paywalls.</p>
+            </div>
+
+            <div class="feature-categories">
+              <!-- Band 1 -->
+              <div class="feature-band">
+                <div class="band-title-row" data-fade data-effect="fade" data-blur="4" data-duration="0.7" data-threshold="0.1">
+                  <h3>Shielding &amp; Study Control</h3>
+                  <span class="band-sub">Stop mindless feeds without losing useful apps</span>
+                </div>
+                <div class="band-items" data-fade data-effect="focus" data-duration="0.75" data-stagger="0.06" data-threshold="0.08">
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                      <h4>Instant Reel Deflection</h4>
+                    </div>
+                    <p>Bounces Instagram Reels and YouTube Shorts while keeping DMs, search, and profiles working.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                      <h4>Daily Reel Watching Limit</h4>
+                    </div>
+                    <p>Pick preset caps or step counts and automatically block short feeds once the limit is reached.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3L8 21"/><path d="M16 3l-2 18"/></svg>
+                      <h4>Live Counter &amp; Milestones</h4>
+                    </div>
+                    <p>Floating counter tracks Reels watched alongside milestone warnings at 50, 100, and 150+ clips.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                      <h4>Hard Shield App Blocker</h4>
+                    </div>
+                    <p>Immediately intercepts restricted apps with a calm App Restricted screen and Home return.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                      <h4>YouTube Study Mode</h4>
+                    </div>
+                    <p>Channel Guard allows only approved educational channels during study hours.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <h4>4-Digit Security PIN</h4>
+                    </div>
+                    <p>Locks Guard Shield toggles and rules so impulsive setting changes cannot slip through.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Band 2 -->
+              <div class="feature-band">
+                <div class="band-title-row" data-fade data-effect="fade" data-blur="4" data-duration="0.7" data-threshold="0.1">
+                  <h3>Focus Timers &amp; Quiet Audio</h3>
+                  <span class="band-sub">Protect study blocks and mute interruptions</span>
+                </div>
+                <div class="band-items" data-fade data-effect="focus" data-duration="0.75" data-stagger="0.06" data-threshold="0.08">
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+                      <h4>Pomodoro &amp; Custom Timers</h4>
+                    </div>
+                    <p>Switch cleanly between 25/5, 50/10, and custom focus intervals with daily streak tracking.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+                      <h4>Fullscreen Horizon Mode</h4>
+                    </div>
+                    <p>Distraction-free fullscreen focus view over an ambient gradient horizon surface.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                      <h4>Automatic Do Not Disturb</h4>
+                    </div>
+                    <p>Turns on system DND automatically when Focus or Study mode starts, muting blocked app alerts.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                      <h4>Offline Soundscapes</h4>
+                    </div>
+                    <p>Synthesizes Rain, Ocean Waves, Cafe, and Breeze procedurally on-device with zero downloads.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h6v6H9z"/></svg>
+                      <h4>Home Screen Widget</h4>
+                    </div>
+                    <p>Start or pause your focus countdown right from your Android home screen.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                      <h4>Daily Goals &amp; Streaks</h4>
+                    </div>
+                    <p>Attach goals to sessions and follow focused minutes completed day by day.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Band 3 -->
+              <div class="feature-band">
+                <div class="band-title-row" data-fade data-effect="fade" data-blur="4" data-duration="0.7" data-threshold="0.1">
+                  <h3>Notes, Voice Memos &amp; Floating Tools</h3>
+                  <span class="band-sub">Capture ideas anywhere without opening social feeds</span>
+                </div>
+                <div class="band-items" data-fade data-effect="focus" data-duration="0.75" data-stagger="0.06" data-threshold="0.08">
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                      <h4>Today's Missions Checklists</h4>
+                    </div>
+                    <p>Build color-coded tasks and step checklists with automatic completion tracking.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+                      <h4>One-Tap Voice Memos</h4>
+                    </div>
+                    <p>Record offline audio thoughts directly inside Memos or inline within the floating overlay.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 21h12a2 2 0 0 0 2-2V7"/></svg>
+                      <h4>Floating Edge Bunny</h4>
+                    </div>
+                    <p>Dock your assistant to left or right edges with customizable size and opacity over any app.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="8.01" y2="18"/><line x1="12" y1="18" x2="16" y2="18"/></svg>
+                      <h4>Overlay Calculator &amp; Clips</h4>
+                    </div>
+                    <p>Solve quick calculations and save clipboard snippets from the floating workspace panel.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                      <h4>Reminders &amp; Exact Alarms</h4>
+                    </div>
+                    <p>Trigger punctual task alarms even in Doze mode with Snooze +10m and quick reschedule.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                      <h4>Instant Search &amp; History</h4>
+                    </div>
+                    <p>Filter missions, quick notes, and voice recordings across past days in local SQLite.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Band 4 -->
+              <div class="feature-band">
+                <div class="band-title-row" data-fade data-effect="fade" data-blur="4" data-duration="0.7" data-threshold="0.1">
+                  <h3>Reports, Companion &amp; Privacy</h3>
+                  <span class="band-sub">Honest insights stored completely offline</span>
+                </div>
+                <div class="band-items" data-fade data-effect="focus" data-duration="0.75" data-stagger="0.06" data-threshold="0.08">
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                      <h4>Reels &amp; Screen Time Reports</h4>
+                    </div>
+                    <p>View Today, 7D, and 30D charts for Reels watched, blocked loops, phone unlocks, and app opens.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                      <h4>Share &amp; CSV Export</h4>
+                    </div>
+                    <p>Export daily metrics and app breakdowns as clean CSV spreadsheets whenever you need them.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                      <h4>Bunny Wardrobe</h4>
+                    </div>
+                    <p>Personalize your companion's coat swatch, pick cute accessories, and name your bunny.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                      <h4>Zero Trackers or Accounts</h4>
+                    </div>
+                    <p>No sign-ins, zero analytics SDKs, zero cloud uploads — your notes and history never leave the device.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      <h4>Direct Developer Help</h4>
+                    </div>
+                    <p>Built by Anantvyom with direct Play Store feedback and support at bunbun@anantvyom.tech.</p>
+                  </div>
+                  <div class="feat-item">
+                    <div class="feat-head">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                      <h4>Free with Zero Ads</h4>
+                    </div>
+                    <p>Every blocking, study, report, note, and overlay capability works out of the box without subscriptions.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Transparent Permissions -->
+        <section class="section" id="permissions">
+          <div class="container">
+            <div class="privacy-grid">
+              <div class="mascot-block" data-fade data-effect="mist" data-duration="1.1" data-threshold="0.1">
+                <div class="mascot-top">
+                  <img src="assets/bunny-waving.webp" alt="Waving BunBun mascot" class="mascot-img" width="72" height="108">
+                  <h2>Built completely offline on your phone</h2>
+                </div>
+                <p style="font-size:15px;color:var(--text-secondary);">
+                  Every permission BunBun requests powers a visible on-device feature and is never streamed, logged externally, or shared.
+                </p>
+                <div>
+                  <a href="privacy-policy.html" class="btn btn-secondary">Read full Privacy Policy</a>
+                </div>
+              </div>
+
+              <div class="perm-list" role="region" aria-label="Android system permissions overview" data-fade data-effect="focus" data-duration="0.7" data-stagger="0.07" data-threshold="0.08">
+                <div class="perm-row">
+                  <div class="perm-name">AccessibilityService</div>
+                  <div class="perm-desc">Detects Reels/Shorts tabs and locked apps locally to deflect feeds and power Study Mode. Never reads messages, passwords, or keystrokes.</div>
+                </div>
+                <div class="perm-row">
+                  <div class="perm-name">Notification Policy</div>
+                  <div class="perm-desc">Switches system Do Not Disturb on automatically during Focus or Study sessions and silences blocked app alerts.</div>
+                </div>
+                <div class="perm-row">
+                  <div class="perm-name">Usage Access</div>
+                  <div class="perm-desc">Computes local Screen Time totals, device unlocks, and per-app breakdowns for Shield Reports.</div>
+                </div>
+                <div class="perm-row">
+                  <div class="perm-name">Microphone &amp; Alarms</div>
+                  <div class="perm-desc">Records offline tap-initiated Voice Memos locally and delivers punctual task alarms even in Doze mode.</div>
+                </div>
+                <div class="perm-row">
+                  <div class="perm-name">Display Over Apps</div>
+                  <div class="perm-desc">Draws the optional edge-docked bunny, floating calculator, note pad, mini timer, and live Reel counter badge.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Clean Install Closer -->
+        <section class="closer-section" id="download">
+          <div class="container">
+            <div class="closer-panel" data-fade data-effect="develop" data-duration="0.95" data-threshold="0.1">
+              <div class="closer-left">
+                <img src="assets/app-icon.webp" alt="BunBun Android icon" class="closer-icon" width="56" height="56">
+                <div>
+                  <h2 style="font-size:28px;margin-bottom:4px;">Calm focus on your own terms</h2>
+                  <p style="font-size:15px;color:var(--text-secondary);">Install BunBun free on Android with zero ads, zero tracking, and complete on-device privacy.</p>
+                </div>
+              </div>
+              <a href="https://play.google.com/store/apps/details?id=com.bunbun.app" class="btn btn-primary" target="_blank" rel="noopener">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-.912c-.22-.68-.22-1.46-.22-2.31V5.036c0-.85 0-1.63.22-2.31.14-.43.36-.75.61-.912zm1.414-.644l10.184 5.88-2.793 2.793-7.391-8.673zm0 21.66l7.391-8.673 2.793 2.793-10.184 5.88zm11.598-7.247l2.88-1.663c1.03-.596 1.03-1.564 0-2.16l-2.88-1.663-2.02 2.02 2.02 2.02z"/>
+                </svg>
+                Get on Google Play
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <footer id="site-footer" class="df-footer"></footer>
       </div>
-    </footer>
-
+    </main>
   </div>
 
-  <!-- WebGL2 GradientASCII Engine (Horizon Only) -->
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="gooey-nav.js"></script>
+  <script src="ambient-bg.js"></script>
+  <script src="fade-content.js"></script>
+  <script src="dithered-footer.js"></script>
   <script>
-    const MAX_COLORS = 8;
-    const MAX_CLICKS = 4;
-    const MAX_TRAIL = 24;
-    const CLICK_LIFE = 1.2;
-    const TRAIL_LIFE = 0.7;
-    const TRAIL_STEP = 0.015;
-    const INTRO_SECONDS = 2.4;
-    const ATLAS_CELL_W = 60;
-    const ATLAS_CELL_H = 100;
-    const ATLAS_COLUMNS = 16;
-    const FONT_SCALE = 0.78;
-
-    const DEFAULT_COLORS = ["#6366f1", "#f97316", "#f97316", "#f97316"];
-    const DEFAULT_CHARACTERS = " .·•●";
-    const DEFAULT_FONT = '"JetBrains Mono", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-
-    const VERTEX = `#version 300 es
-out vec2 vUv;
-void main() {
-  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
-  vUv = p;
-  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
-}`;
-
-    const COMMON = `
-float hash12(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * 0.1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
-`;
-
-    const FIELD = `#version 300 es
-precision highp float;
-precision highp int;
-uniform float uAspect;
-uniform float uTime;
-uniform int uShape;
-uniform vec3 uRamp[8];
-uniform int uCount;
-uniform float uScale;
-uniform float uSoftness;
-uniform float uFlow;
-uniform vec2 uSeed;
-uniform vec4 uTrail[24];
-uniform float uRadius;
-uniform vec4 uClicks[4];
-uniform int uClickEffect;
-uniform float uIntro;
-uniform float uFrame;
-in vec2 vUv;
-layout(location = 0) out vec4 outColor;
-layout(location = 1) out vec4 outAux;
-${COMMON}
-vec2 hash22(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.103, 0.0973));
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.xx + q.yz) * q.zy) * 2.0 - 1.0;
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-  float a = dot(hash22(i), f);
-  float b = dot(hash22(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
-  float c = dot(hash22(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0));
-  float d = dot(hash22(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
-  return 0.5 + 0.5 * mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-
-vec3 labToRgb(vec3 lab) {
-  float l = lab.x + 0.3963377774 * lab.y + 0.2158037573 * lab.z;
-  float m = lab.x - 0.1055613458 * lab.y - 0.0638541728 * lab.z;
-  float s = lab.x - 0.0894841775 * lab.y - 1.2914855480 * lab.z;
-  l = l * l * l;
-  m = m * m * m;
-  s = s * s * s;
-  return vec3(
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
-  );
-}
-
-vec3 encode(vec3 c) {
-  c = clamp(c, 0.0, 1.0);
-  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
-}
-
-vec3 horizon(vec2 p, float time, out float order) {
-  float span = 0.5 * max(uAspect, 1.0);
-  float x = p.x / span;
-  float arch = -0.17 - 0.2 * x * x + 0.02 * sin(time * 0.6);
-  float soft = mix(0.05, 0.22, uSoftness);
-  float edge = p.y - arch;
-  float rim = 0.38 * smoothstep(-soft, 0.42, edge);
-  vec2 sun = vec2(0.08 * sin(time * 0.31) * span, 0.58);
-  float spread = length((p - sun) / vec2(0.95 * span, 0.75));
-  float sky = mix(0.55, 1.0, smoothstep(0.2, 0.95, spread));
-  order = clamp(edge * 1.3, 0.0, 1.0);
-  return vec3(rim, sky, smoothstep(0.18, 0.62, edge));
-}
-
-vec4 tone(float t) {
-  float x = smoothstep(0.3, 1.0, t) * float(uCount - 1);
-  int index = int(floor(x));
-  return vec4(mix(uRamp[index], uRamp[min(index + 1, uCount - 1)], fract(x)), smoothstep(0.0, 0.38, t));
-}
-
-void main() {
-  vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
-  float time = uTime;
-  vec2 q = p / uScale;
-  vec2 warp = vec2(
-    noise(q * 1.6 + uSeed + vec2(0.0, time * 0.3)),
-    noise(q * 1.6 + uSeed.yx + vec2(4.3, -time * 0.24))
-  ) - 0.5;
-  q += warp * uFlow * 0.18;
-  float order = 0.0;
-  vec3 shape = horizon(q, time, order);
-
-  float reveal = clamp((uIntro * 1.45 - order) / 0.45, 0.0, 1.0);
-  reveal = reveal * reveal * (3.0 - 2.0 * reveal);
-
-  float scramble = 0.0;
-  for (int i = 0; i < 24; i++) {
-    vec4 point = uTrail[i];
-    if (point.z <= 0.0) continue;
-    vec2 d = p - point.xy;
-    scramble = max(scramble, point.z * exp(-dot(d, d) / (uRadius * uRadius)));
-  }
-  for (int i = 0; i < 4; i++) {
-    vec4 c = uClicks[i];
-    if (c.w <= 0.0) continue;
-    float d = length(p - c.xy);
-    if (uClickEffect == 1) {
-      scramble = max(scramble, exp(-pow((d - c.z * 0.75) / 0.06, 2.0)) * c.w);
-    }
-  }
-  vec2 t = clamp(shape.xy * mix(0.7, 1.0, reveal), 0.0, 1.0);
-  vec4 mixed = mix(tone(t.x), tone(t.y), shape.z);
-  vec3 color = encode(labToRgb(mixed.rgb));
-  float alpha = mixed.a * reveal;
-  float dither = (hash12(gl_FragCoord.xy + uFrame * 13.7) - 0.5) / 255.0;
-  outColor = clamp(vec4(color * alpha + dither, alpha + dither), 0.0, 1.0);
-  outAux = vec4(reveal, scramble, 0.0, 1.0);
-}`;
-
-    const GLYPHS = `
-uniform sampler2D uField;
-uniform sampler2D uAux;
-uniform sampler2D uAtlas;
-uniform vec2 uResolution;
-uniform vec2 uCell;
-uniform vec2 uOffset;
-uniform vec2 uAtlasGrid;
-uniform float uCount;
-uniform float uDensity;
-uniform float uOpacity;
-uniform float uFlicker;
-uniform float uDepth;
-uniform float uGlyphTime;
-uniform float uSeedValue;
-uniform float uLight;
-${COMMON}
-float sampleGlyph(float index, vec2 local, vec2 coord, float soft) {
-  float column = mod(index, uAtlasGrid.x);
-  float row = floor(index / uAtlasGrid.x);
-  vec2 atlasUv = vec2((column + local.x) / uAtlasGrid.x, (row + 1.0 - local.y) / uAtlasGrid.y);
-  vec2 continuous = coord / uAtlasGrid;
-  float scale = exp2(soft);
-  return textureGrad(uAtlas, atlasUv, dFdx(continuous) * scale, dFdy(continuous) * scale).a;
-}
-
-vec4 glyphAt(vec2 px) {
-  vec2 coord = (px - uOffset) / uCell;
-  vec2 cell = floor(coord);
-  vec2 local = coord - cell;
-  vec2 uv = clamp(((cell + 0.5) * uCell + uOffset) / uResolution, vec2(0.0), vec2(1.0));
-  vec4 field = texture(uField, uv);
-  vec4 aux = texture(uAux, uv);
-  vec3 visible = field.rgb;
-  float luma = dot(visible, vec3(0.2126, 0.7152, 0.0722));
-  float value = luma;
-  float pick = hash12(cell + uSeedValue * 7.31);
-  float level = hash12(cell * 1.73 + 4.1 + uSeedValue);
-  float tick = floor(uGlyphTime * 9.0 + level * 9.0);
-  float wobble = (hash12(cell * 2.31 + tick * 17.7) - 0.5) * uFlicker * 0.4 + (level - 0.5) * 0.1;
-  float tone = clamp(pow(value, 0.75) + wobble, 0.0, 1.0);
-  float index = floor(tone * (uCount - 1.0) + 0.5);
-  float decode = max(aux.g, 1.0 - aux.r);
-  if (decode > 0.02) {
-    float frame = floor(uGlyphTime * 20.0);
-    if (hash12(cell * 3.7 + frame * 5.3) < decode * 1.25) index = 1.0 + floor(hash12(cell + frame * 1.37) * (uCount - 1.0));
-  }
-  float present = step(pick, uDensity * mix(1.0, 0.3 + tone * 1.1, 0.55));
-  float cutoff = smoothstep(0.03, 0.1, value);
-  float focus = step(hash12(cell * 0.71 + 9.2 + uSeedValue), uDepth);
-  float coverage = sampleGlyph(index, local, coord, focus * 1.2);
-  float alpha = uOpacity * present * cutoff * coverage * mix(1.0, 0.35 + 0.65 * level, 0.55) * (1.0 - focus * 0.5);
-  vec3 light = field.rgb * 0.55 + vec3(0.03) * field.a;
-  return vec4(light * alpha, 0.6 * field.a * alpha);
-}
-`;
-
-    const HALO = `#version 300 es
-precision highp float;
-uniform float uDownscale;
-in vec2 vUv;
-out vec4 outColor;
-${GLYPHS}
-void main() {
-  outColor = glyphAt(gl_FragCoord.xy * uDownscale);
-}`;
-
-    const BLUR = `#version 300 es
-precision highp float;
-uniform sampler2D uSource;
-uniform vec2 uStep;
-in vec2 vUv;
-out vec4 outColor;
-void main() {
-  vec4 sum = texture(uSource, vUv) * 0.2270270270;
-  sum += texture(uSource, vUv + uStep * 1.3846153846) * 0.3162162162;
-  sum += texture(uSource, vUv - uStep * 1.3846153846) * 0.3162162162;
-  sum += texture(uSource, vUv + uStep * 3.2307692308) * 0.0702702703;
-  sum += texture(uSource, vUv - uStep * 3.2307692308) * 0.0702702703;
-  outColor = sum;
-}`;
-
-    const COMPOSITE = `#version 300 es
-precision highp float;
-uniform sampler2D uHalo;
-uniform float uGlow;
-uniform float uGradient;
-uniform float uGrain;
-uniform float uFrame;
-in vec2 vUv;
-out vec4 outColor;
-${GLYPHS}
-void main() {
-  vec4 base = texture(uField, vUv) * uGradient;
-  vec4 glyph = glyphAt(gl_FragCoord.xy);
-  vec4 halo = texture(uHalo, vUv) * uGlow;
-  vec4 color = base + glyph + halo;
-  float grain = (hash12(gl_FragCoord.xy + uFrame * vec2(17.0, 59.0)) + hash12(gl_FragCoord.xy * 1.31 + uFrame * 7.0) - 1.0) * uGrain;
-  float body = clamp(color.a, 0.0, 1.0);
-  color.rgb += grain * (0.25 + body) * 0.5;
-  color.a = clamp(color.a, 0.0, 1.0);
-  color.rgb = clamp(color.rgb, 0.0, color.a);
-  outColor = color;
-}`;
-
-    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-    const toLinear = value => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
-    const toLab = ([r, g, b]) => {
-      const lr = toLinear(r);
-      const lg = toLinear(g);
-      const lb = toLinear(b);
-      const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-      const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-      const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-      return [
-        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
-      ];
-    };
-
-    const compile = (gl, type, source) => {
-      const shader = gl.createShader(type);
-      if (!shader) return null;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      return shader;
-    };
-
-    const link = (gl, fragmentSource) => {
-      const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
-      const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
-      const program = gl.createProgram();
-      if (!vertex || !fragment || !program) return null;
-      gl.attachShader(program, vertex);
-      gl.attachShader(program, fragment);
-      gl.linkProgram(program);
-      gl.deleteShader(vertex);
-      gl.deleteShader(fragment);
-      return { program, uniforms: {} };
-    };
-
-    const resolve = (gl, item) => {
-      if (!gl.getProgramParameter(item.program, gl.LINK_STATUS)) return false;
-      const count = gl.getProgramParameter(item.program, gl.ACTIVE_UNIFORMS);
-      for (let i = 0; i < count; i++) {
-        const info = gl.getActiveUniform(item.program, i);
-        if (!info) continue;
-        const name = info.name.replace(/\[0\]$/, '');
-        item.uniforms[name] = gl.getUniformLocation(item.program, name);
-      }
-      return true;
-    };
-
-    const createTarget = (gl, count) => {
-      const textures = Array.from({ length: count }, () => {
-        const texture = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        return texture;
-      });
-      return { textures, framebuffer: gl.createFramebuffer(), width: 0, height: 0 };
-    };
-
-    const sizeTarget = (gl, target, width, height) => {
-      if (target.width === width && target.height === height) return;
-      target.width = width;
-      target.height = height;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
-      target.textures.forEach((texture, i) => {
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, texture, 0);
-      });
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    };
-
-    const buildAtlas = (gl, characters, fontFamily) => {
-      const list = [...new Set([...characters].filter(char => char !== '\n' && char !== '\r'))];
-      if (!list.length) list.push(' ');
-      const font = `300 ${Math.round(ATLAS_CELL_H * FONT_SCALE)}px ${fontFamily}`;
-      const columns = Math.min(ATLAS_COLUMNS, list.length);
-      const rows = Math.ceil(list.length / columns);
-      const canvas = document.createElement('canvas');
-      canvas.width = ATLAS_CELL_W * columns;
-      canvas.height = ATLAS_CELL_H * rows;
-      const context = canvas.getContext('2d');
-      if (context) {
-        context.font = font;
-        context.textAlign = 'center';
-        context.textBaseline = 'middle';
-        context.fillStyle = '#fff';
-        list.forEach((char, index) => {
-          const column = index % columns;
-          const row = Math.floor(index / columns);
-          context.fillText(char, column * ATLAS_CELL_W + ATLAS_CELL_W / 2, row * ATLAS_CELL_H + ATLAS_CELL_H / 2 + 3);
-        });
-      }
-      const texture = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      return { texture, count: list.length, grid: [columns, rows] };
-    };
-
-    function initGradientASCII(container, canvas) {
-      const settings = {
-        colors: DEFAULT_COLORS,
-        shape: 0, // Always Horizon
-        characters: DEFAULT_CHARACTERS,
-        cellSize: 18,
-        density: 0.8,
-        glyphOpacity: 0.85,
-        glow: 0.25,
-        depthOfField: 0,
-        flicker: 0.2,
-        softness: 0.5,
-        scale: 1,
-        flow: 0.5,
-        speed: 1,
-        gradientOpacity: 0.9,
-        grain: 0.08,
-        variation: 0,
-        mouseInteraction: true,
-        scrambleRadius: 0.1,
-        clickEffect: 1, // wave
-        intro: true,
-        lightMode: false,
-        fontFamily: DEFAULT_FONT
-      };
-
-      const gl = canvas.getContext('webgl2', {
-        alpha: true,
-        premultipliedAlpha: true,
-        antialias: false,
-        depth: false,
-        stencil: false
-      });
-      if (!container || !canvas || !gl) return;
-
-      const parallel = gl.getExtension('KHR_parallel_shader_compile');
-      const field = link(gl, FIELD);
-      const halo = link(gl, HALO);
-      const blur = link(gl, BLUR);
-      const composite = link(gl, COMPOSITE);
-      if (!field || !halo || !blur || !composite) return;
-      const programs = [field, halo, blur, composite];
-      if (!parallel && !programs.every(item => resolve(gl, item))) {
-        programs.forEach(item => gl.deleteProgram(item.program));
-        return;
-      }
-
-      const vao = gl.createVertexArray();
-      const fieldTarget = createTarget(gl, 2);
-      const haloA = createTarget(gl, 1);
-      const haloB = createTarget(gl, 1);
-
-      const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-      const colorCache = new Map();
-      const parse = value => {
-        const key = String(value);
-        const cached = colorCache.get(key);
-        if (cached) return cached;
-        let rgb = [0, 0, 0];
-        if (probe) {
-          probe.clearRect(0, 0, 1, 1);
-          probe.fillStyle = '#000000';
-          probe.fillStyle = key;
-          probe.fillRect(0, 0, 1, 1);
-          const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
-          rgb = [r / 255, g / 255, b / 255];
-        }
-        colorCache.set(key, rgb);
-        return rgb;
-      };
-
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-      const view = { width: 1, height: 1, ratio: 1 };
-      const ramp = new Float32Array(MAX_COLORS * 3);
-      const clickData = new Float32Array(MAX_CLICKS * 4);
-      const clicks = [];
-      const trailData = new Float32Array(MAX_TRAIL * 4);
-      const trail = [];
-      const pointer = { x: 0, y: 0, inside: false };
-      let atlas = null;
-      let atlasKey = '';
-      let paletteKey = '';
-      let time = 0;
-      let glyphTime = 0;
-      let introClock = settings.intro && !reduce ? 0 : 1;
-      let frameSeed = 0;
-      let grainClock = 0;
-      let raf = 0;
-      let last = 0;
-      let visible = true;
-      let disposed = false;
-      let ready = !parallel;
-
-      const linked = () =>
-        !parallel || programs.every(item => gl.getProgramParameter(item.program, parallel.COMPLETION_STATUS_KHR));
-
-      const syncAtlas = () => {
-        const key = `${settings.fontFamily}|${settings.characters}`;
-        if (key === atlasKey && atlas) return;
-        atlasKey = key;
-        if (atlas) gl.deleteTexture(atlas.texture);
-        atlas = buildAtlas(gl, settings.characters, settings.fontFamily);
-        document.fonts?.load?.(`300 64px ${settings.fontFamily}`, settings.characters).then(
-          () => {
-            if (disposed || atlasKey !== key) return;
-            if (atlas) gl.deleteTexture(atlas.texture);
-            atlas = buildAtlas(gl, settings.characters, settings.fontFamily);
-            draw();
-          },
-          () => {}
-        );
-      };
-
-      const syncPalette = () => {
-        const key = settings.colors.join(',');
-        if (key === paletteKey) return;
-        paletteKey = key;
-        settings.colors.forEach((color, i) => ramp.set(toLab(parse(color)), i * 3));
-      };
-
-      const bindGlyphs = (program, width, height) => {
-        if (!atlas) return;
-        const u = program.uniforms;
-        const cellH = settings.cellSize * view.ratio;
-        const cellW = cellH * (ATLAS_CELL_W / ATLAS_CELL_H);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, fieldTarget.textures[0]);
-        gl.uniform1i(u.uField, 0);
-        gl.activeTexture(gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, fieldTarget.textures[1]);
-        gl.uniform1i(u.uAux, 1);
-        gl.activeTexture(gl.TEXTURE2);
-        gl.bindTexture(gl.TEXTURE_2D, atlas.texture);
-        gl.uniform1i(u.uAtlas, 2);
-        gl.uniform2f(u.uResolution, width, height);
-        gl.uniform2f(u.uCell, cellW, cellH);
-        gl.uniform2f(
-          u.uOffset,
-          (width - Math.ceil(width / cellW) * cellW) / 2,
-          (height - Math.ceil(height / cellH) * cellH) / 2
-        );
-        gl.uniform2f(u.uAtlasGrid, atlas.grid[0], atlas.grid[1]);
-        gl.uniform1f(u.uCount, atlas.count);
-        gl.uniform1f(u.uDensity, settings.density);
-        gl.uniform1f(u.uOpacity, settings.glyphOpacity);
-        gl.uniform1f(u.uFlicker, reduce ? 0 : settings.flicker);
-        gl.uniform1f(u.uDepth, settings.depthOfField);
-        gl.uniform1f(u.uGlyphTime, glyphTime);
-        gl.uniform1f(u.uSeedValue, settings.variation);
-        gl.uniform1f(u.uLight, 0);
-      };
-
-      const draw = () => {
-        if (!ready) return;
-        const aspect = view.width / view.height;
-        syncAtlas();
-        syncPalette();
-        gl.bindVertexArray(vao);
-        gl.disable(gl.BLEND);
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fieldTarget.framebuffer);
-        gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
-        gl.viewport(0, 0, fieldTarget.width, fieldTarget.height);
-        gl.useProgram(field.program);
-        const fu = field.uniforms;
-        gl.uniform1f(fu.uAspect, aspect);
-        gl.uniform1f(fu.uTime, time);
-        gl.uniform1i(fu.uShape, 0); // Locked to Horizon
-        gl.uniform3fv(fu.uRamp, ramp);
-        gl.uniform1i(fu.uCount, settings.colors.length);
-        gl.uniform1f(fu.uScale, settings.scale);
-        gl.uniform1f(fu.uSoftness, settings.softness);
-        gl.uniform1f(fu.uFlow, settings.flow);
-        gl.uniform2f(fu.uSeed, 0.0, 0.0);
-        gl.uniform4fv(fu.uTrail, trailData);
-        gl.uniform1f(fu.uRadius, settings.scrambleRadius);
-        gl.uniform4fv(fu.uClicks, clickData);
-        gl.uniform1i(fu.uClickEffect, 1); // wave
-        gl.uniform1f(fu.uIntro, introClock);
-        gl.uniform1f(fu.uFrame, frameSeed);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-        const glowing = settings.glow > 0.001;
-        if (glowing) {
-          gl.bindFramebuffer(gl.FRAMEBUFFER, haloA.framebuffer);
-          gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
-          gl.viewport(0, 0, haloA.width, haloA.height);
-          gl.useProgram(halo.program);
-          bindGlyphs(halo, canvas.width, canvas.height);
-          gl.uniform1f(halo.uniforms.uDownscale, canvas.width / haloA.width);
-          gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-          gl.useProgram(blur.program);
-          gl.activeTexture(gl.TEXTURE0);
-          gl.uniform1i(blur.uniforms.uSource, 0);
-          gl.bindFramebuffer(gl.FRAMEBUFFER, haloB.framebuffer);
-          gl.bindTexture(gl.TEXTURE_2D, haloA.textures[0]);
-          gl.uniform2f(blur.uniforms.uStep, 1 / haloA.width, 0);
-          gl.drawArrays(gl.TRIANGLES, 0, 3);
-          gl.bindFramebuffer(gl.FRAMEBUFFER, haloA.framebuffer);
-          gl.bindTexture(gl.TEXTURE_2D, haloB.textures[0]);
-          gl.uniform2f(blur.uniforms.uStep, 0, 1 / haloA.height);
-          gl.drawArrays(gl.TRIANGLES, 0, 3);
-        }
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.viewport(0, 0, canvas.width, canvas.height);
-        gl.useProgram(composite.program);
-        bindGlyphs(composite, canvas.width, canvas.height);
-        const cu = composite.uniforms;
-        gl.activeTexture(gl.TEXTURE3);
-        gl.bindTexture(gl.TEXTURE_2D, haloA.textures[0]);
-        gl.uniform1i(cu.uHalo, 3);
-        gl.uniform1f(cu.uGlow, glowing ? settings.glow : 0);
-        gl.uniform1f(cu.uGradient, settings.gradientOpacity);
-        gl.uniform1f(cu.uGrain, settings.grain);
-        gl.uniform1f(cu.uFrame, frameSeed);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-      };
-
-      const resize = () => {
-        view.width = Math.max(1, container.clientWidth || window.innerWidth);
-        view.height = Math.max(1, container.clientHeight || window.innerHeight);
-        view.ratio = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(1, Math.round(view.width * view.ratio));
-        canvas.height = Math.max(1, Math.round(view.height * view.ratio));
-        sizeTarget(
-          gl,
-          fieldTarget,
-          Math.max(1, Math.round(canvas.width / 2)),
-          Math.max(1, Math.round(canvas.height / 2))
-        );
-        const haloWidth = Math.max(1, Math.round(canvas.width / 4));
-        const haloHeight = Math.max(1, Math.round(canvas.height / 4));
-        sizeTarget(gl, haloA, haloWidth, haloHeight);
-        sizeTarget(gl, haloB, haloWidth, haloHeight);
-        draw();
-        wake();
-      };
-
-      const updateInput = dt => {
-        trail.forEach(point => {
-          point.age += dt;
-        });
-        while (trail.length && trail[trail.length - 1].age > TRAIL_LIFE) trail.pop();
-        for (let i = 0; i < MAX_TRAIL; i++) {
-          const point = trail[i];
-          if (!point) {
-            trailData[i * 4 + 2] = 0;
-            continue;
-          }
-          const k = 1 - point.age / TRAIL_LIFE;
-          trailData.set([point.x, point.y, k * k, 0], i * 4);
-        }
-        clicks.forEach(click => {
-          click.age += dt;
-        });
-        while (clicks.length && clicks[clicks.length - 1].age > CLICK_LIFE) clicks.pop();
-        for (let i = 0; i < MAX_CLICKS; i++) {
-          const click = clicks[i];
-          if (!click) {
-            clickData[i * 4 + 3] = 0;
-            continue;
-          }
-          const k = click.age / CLICK_LIFE;
-          const envelope = Math.min(1, click.age / 0.08) * (1 - k) * (1 - k);
-          clickData.set([click.x, click.y, click.age, envelope], i * 4);
-        }
-      };
-
-      const frame = now => {
-        raf = 0;
-        if (disposed || !visible || document.hidden) return;
-        if (!ready) {
-          if (!gl.isContextLost() && !linked()) {
-            raf = requestAnimationFrame(frame);
-            return;
-          }
-          if (!programs.every(item => resolve(gl, item))) {
-            return;
-          }
-          ready = true;
-        }
-        const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
-        last = now;
-        if (!reduce) {
-          time += dt * settings.speed * 0.5;
-          glyphTime += dt * Math.max(settings.speed, 0.15);
-        }
-        if (introClock < 1) introClock = Math.min(1, introClock + dt / INTRO_SECONDS);
-        grainClock += dt;
-        if (!reduce && grainClock > 1 / 24) {
-          grainClock = 0;
-          frameSeed = (frameSeed + 1) % 97;
-        }
-        updateInput(dt);
-        draw();
-        const busy = !reduce || introClock < 1 || clicks.length > 0 || trail.length > 0;
-        if (busy) raf = requestAnimationFrame(frame);
-        else last = 0;
-      };
-
-      function wake() {
-        if (!raf && !disposed && visible && !document.hidden) raf = requestAnimationFrame(frame);
-      }
-
-      const locate = event => {
-        const rect = container.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / Math.max(1, rect.width);
-        const y = 1 - (event.clientY - rect.top) / Math.max(1, rect.height);
-        const aspect = rect.width / Math.max(1, rect.height);
-        pointer.inside = x >= 0 && x <= 1 && y >= 0 && y <= 1;
-        pointer.x = (x - 0.5) * aspect;
-        pointer.y = y - 0.5;
-      };
-
-      const onPointerMove = event => {
-        locate(event);
-        if (!pointer.inside || !settings.mouseInteraction || reduce) return;
-        const head = trail[0];
-        const gap = head ? Math.hypot(pointer.x - head.x, pointer.y - head.y) : Infinity;
-        if (gap < TRAIL_STEP) return;
-        if (head && head.age < 0.1) {
-          const steps = Math.min(6, Math.floor(gap / (TRAIL_STEP * 2)));
-          for (let i = 1; i <= steps; i++) {
-            const k = i / (steps + 1);
-            trail.unshift({ x: head.x + (pointer.x - head.x) * k, y: head.y + (pointer.y - head.y) * k, age: 0 });
-          }
-        }
-        trail.unshift({ x: pointer.x, y: pointer.y, age: 0 });
-        trail.length = Math.min(trail.length, MAX_TRAIL);
-        wake();
-      };
-
-      const onPointerDown = event => {
-        locate(event);
-        if (!pointer.inside || !settings.clickEffect || reduce) return;
-        clicks.unshift({ x: pointer.x, y: pointer.y, age: 0 });
-        if (clicks.length > MAX_CLICKS) clicks.pop();
-        wake();
-      };
-
-      window.addEventListener('pointermove', onPointerMove, { passive: true });
-      window.addEventListener('pointerdown', onPointerDown, { passive: true });
-      window.addEventListener('resize', resize);
-      document.addEventListener('visibilitychange', () => {
-        last = 0;
-        wake();
-      });
-
-      resize();
-      wake();
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
-      const container = document.getElementById('gradient-ascii-container');
-      const canvas = document.getElementById('gradient-ascii-canvas');
-      initGradientASCII(container, canvas);
+      mountDitheredFooter(document.getElementById('site-footer'), { baseHref: '' });
+      // 1. Mount shared GradientASCII Horizon background
+      initGradientASCII(
+        document.getElementById('gradient-ascii-container'),
+        document.getElementById('gradient-ascii-canvas')
+      );
+
+      // 2. Mount React Bits GooeyNav with requested props & section scroll sync
+      let scrollLockUntil = 0;
+      const gooey = mountGooeyNav(document.getElementById('main-gooey-nav'), {
+        initialActiveIndex: 0,
+        particleCount: 8,
+        spread: 28,
+        animationTime: 520,
+        timeVariance: 300,
+        gooeyness: 0.5,
+        wobble: 0.2,
+        hoverEffect: true,
+        onChange: () => {
+          scrollLockUntil = Date.now() + 750;
+        }
+      });
+
+      // 2b. Mount React Bits FadeContent GSAP ScrollTrigger effects
+      initFadeContents();
+
+      const navSections = [
+        document.getElementById('top'),
+        document.getElementById('walkthrough'),
+        document.getElementById('features')
+      ];
+      if (gooey && 'IntersectionObserver' in window) {
+        const navObserver = new IntersectionObserver(entries => {
+          if (Date.now() < scrollLockUntil) return;
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const idx = navSections.indexOf(entry.target);
+            if (idx >= 0) gooey.setActive(idx, true);
+          }
+        }, { rootMargin: '-35% 0px -50% 0px', threshold: 0.01 });
+        navSections.forEach(sec => sec && navObserver.observe(sec));
+      }
+
+      // 3. Auto-cycling Hero phone showcase (smoothly transitions every 3.2s, pauses on hover)
+      const heroSlides = Array.from(document.querySelectorAll('.hero-slide-img'));
+      const heroDots = Array.from(document.querySelectorAll('.auto-dot'));
+      const heroLabel = document.getElementById('hero-slide-label');
+      const heroBox = document.getElementById('hero-carousel');
+      let heroIdx = 0;
+      let heroPaused = false;
+
+      function setHeroSlide(idx) {
+        heroIdx = (idx + heroSlides.length) % heroSlides.length;
+        heroSlides.forEach((img, i) => img.classList.toggle('active', i === heroIdx));
+        heroDots.forEach((dot, i) => dot.classList.toggle('active', i === heroIdx));
+        if (heroLabel && heroSlides[heroIdx]) {
+          heroLabel.textContent = heroSlides[heroIdx].dataset.label || '';
+        }
+      }
+
+      heroDots.forEach(dot => {
+        dot.addEventListener('click', () => setHeroSlide(Number(dot.dataset.idx)));
+      });
+      heroBox?.addEventListener('mouseenter', () => { heroPaused = true; });
+      heroBox?.addEventListener('mouseleave', () => { heroPaused = false; });
+
+      setInterval(() => {
+        if (!heroPaused && !document.hidden) setHeroSlide(heroIdx + 1);
+      }, 3200);
+
+      // 4. Scroll-triggered & interactive sticky Walkthrough transitions
+      const walkSteps = Array.from(document.querySelectorAll('.walk-step'));
+      const walkImgs = Array.from(document.querySelectorAll('.walk-stage-img'));
+      const walkMeta = document.getElementById('walk-stage-meta');
+      const walkLabels = [
+        'Guard Shield — Daily Reel Limit & Live Deflection',
+        'App Lockout — Shield Active & 4-Digit Security PIN',
+        'YouTube Study Mode — Allowed Educational Channels',
+        'Deep Focus — Horizon Timer & Automatic Do Not Disturb',
+        'Shield Reports — Local Reels & Screen Time Charts',
+        'Burrow Notes — Checklists, Voice Memos & Floating Bunny'
+      ];
+      let walkManualUntil = 0;
+
+      function setWalkStep(idx) {
+        const safe = Math.max(0, Math.min(walkSteps.length - 1, idx));
+        walkSteps.forEach((el, i) => el.classList.toggle('active', i === safe));
+        walkImgs.forEach((img, i) => img.classList.toggle('active', i === safe));
+        if (walkMeta) walkMeta.textContent = walkLabels[safe] || '';
+      }
+
+      walkSteps.forEach(step => {
+        step.addEventListener('click', () => {
+          walkManualUntil = Date.now() + 1800;
+          setWalkStep(Number(step.dataset.step));
+        });
+      });
+
+      if ('IntersectionObserver' in window) {
+        const walkObserver = new IntersectionObserver(entries => {
+          if (Date.now() < walkManualUntil) return;
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              setWalkStep(Number(entry.target.dataset.step));
+            }
+          }
+        }, { rootMargin: '-38% 0px -38% 0px', threshold: 0.1 });
+        walkSteps.forEach(step => walkObserver.observe(step));
+      }
     });
   </script>
 </body>
